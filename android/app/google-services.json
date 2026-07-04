@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "91158867659",
+    "project_id": "kanisati-befa9",
+    "storage_bucket": "kanisati-befa9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:91158867659:android:fec93374e1fa4596a5f54e",
+        "android_client_info": {
+          "package_name": "com.kanisati.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9I_giORDgzj_vtBrmlot62zcAcl3jPYE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
