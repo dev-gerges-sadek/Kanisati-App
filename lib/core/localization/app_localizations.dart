@@ -4,86 +4,110 @@ import 'package:flutter/services.dart';
 
 class AppLocalizations {
   final Locale locale;
-  late Map<String, String> _strings;
+  late Map<String, String> _s;
 
   AppLocalizations(this.locale);
 
-  static AppLocalizations of(BuildContext context) {
-    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
-  }
+  static AppLocalizations of(BuildContext context) =>
+      Localizations.of<AppLocalizations>(context, AppLocalizations)!;
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _Delegate();
 
   Future<bool> load() async {
-    final jsonString = await rootBundle
+    final json = await rootBundle
         .loadString('lib/core/localization/l10n/${locale.languageCode}.json');
-    final Map<String, dynamic> jsonMap = json.decode(jsonString);
-    _strings = jsonMap.map((key, value) => MapEntry(key, value.toString()));
+    final map = jsonDecode(json) as Map<String, dynamic>;
+    _s = map.map((k, v) => MapEntry(k, v.toString()));
     return true;
   }
 
-  String translate(String key) => _strings[key] ?? key;
+  String t(String key) => _s[key] ?? key;
 
-  String get appName => translate('appName');
-  String get appTagline => translate('appTagline');
-  String get featuredChurch => translate('featuredChurch');
-  String get nearestChurch => translate('nearestChurch');
-  String get allChurches => translate('allChurches');
-  String get filterAll => translate('filterAll');
-  String get filterOrthodox => translate('filterOrthodox');
-  String get filterCatholic => translate('filterCatholic');
-  String get filterEvangelical => translate('filterEvangelical');
-  String get filterHistoric => translate('filterHistoric');
-  String get massTime => translate('massTime');
-  String get miracles => translate('miracles');
-  String get history => translate('history');
-  String get gallery => translate('gallery');
-  String get directions => translate('directions');
-  String get callChurch => translate('callChurch');
-  String get distance => translate('distance');
-  String get denomination => translate('denomination');
-  String get historicChurch => translate('historicChurch');
-  String get settingsTitle => translate('settingsTitle');
-  String get settingsLanguage => translate('settingsLanguage');
-  String get settingsTheme => translate('settingsTheme');
-  String get settingsColor => translate('settingsColor');
-  String get settingsDark => translate('settingsDark');
-  String get settingsLight => translate('settingsLight');
-  String get settingsAbout => translate('settingsAbout');
-  String get aboutDesc => translate('aboutDesc');
-  String get mapTitle => translate('mapTitle');
-  String get errorLocation => translate('errorLocation');
-  String get errorNoChurches => translate('errorNoChurches');
-  String get loading => translate('loading');
-  String get search => translate('search');
-  String get arabic => translate('arabic');
-  String get english => translate('english');
-  String get km => translate('km');
+  // App
+  String get appName          => t('appName');
+  String get aboutVersion     => t('aboutVersion');
+  String get aboutTagline     => t('aboutTagline');
+  String get loading          => t('loading');
+  String get retry            => t('retry');
 
+  // Greetings
   String greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return translate('greetingMorning');
-    if (hour < 17) return translate('greetingAfternoon');
-    return translate('greetingEvening');
+    final h = DateTime.now().hour;
+    if (h < 12) return t('greetingMorning');
+    if (h < 17) return t('greetingAfternoon');
+    return t('greetingEvening');
   }
+
+  // Home
+  String get featuredChurch   => t('featuredChurch');
+  String get allChurches      => t('allChurches');
+  String get filterAll        => t('filterAll');
+  String get filterOrthodox   => t('filterOrthodox');
+  String get filterCatholic   => t('filterCatholic');
+  String get filterEvang      => t('filterEvangelical');
+  String get filterHistoric   => t('filterHistoric');
+  String get errorNoChurches  => t('errorNoChurches');
+  String get nearestChurch    => t('nearestChurch');
+
+  // Details
+  String get massTime         => t('massTime');
+  String get miracles         => t('miracles');
+  String get history          => t('history');
+  String get directions       => t('directions');
+  String get callChurch       => t('callChurch');
+  String get distance         => t('distance');
+  String get details          => t('details');
+  String get viewOnWikipedia  => t('viewOnWikipedia');
+  String get tapImageWiki     => t('tapImageWiki');
+  String get areaLabel        => t('areaLabel');
+  String get ratingLabel      => t('ratingLabel');
+  String get distanceLabel    => t('distanceLabel');
+  String get denomination     => t('denomination');
+  String get historic         => t('historic');
+  String get miraculousChurch => t('miraculousChurch');
+  String get noImageAvailable => t('noImageAvailable');
+
+  // Denomination labels
+  String get orthodox         => t('orthodox');
+  String get catholic         => t('catholic');
+  String get evangelical      => t('evangelical');
+
+  String denominationLabel(String denom) {
+    switch (denom) {
+      case 'orthodox':    return orthodox;
+      case 'catholic':    return catholic;
+      case 'evangelical': return evangelical;
+      default:            return denom;
+    }
+  }
+
+  // Map
+  String get mapTitle         => t('mapTitle');
+  String get errorLocation    => t('errorLocation');
+  String get myLocation       => t('myLocation');
+  String get tapMarkerHint    => t('tapMarkerHint');
+  String get navigateTo       => t('navigateTo');
+
+  // Settings
+  String get settingsTitle    => t('settingsTitle');
+  String get settingsLanguage => t('settingsLanguage');
+  String get settingsTheme    => t('settingsTheme');
+  String get settingsColor    => t('settingsColor');
+  String get settingsDark     => t('settingsDark');
+  String get settingsLight    => t('settingsLight');
+  String get settingsAbout    => t('settingsAbout');
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
-  const _AppLocalizationsDelegate();
-
+class _Delegate extends LocalizationsDelegate<AppLocalizations> {
+  const _Delegate();
   @override
-  bool isSupported(Locale locale) =>
-      ['ar', 'en'].contains(locale.languageCode);
-
+  bool isSupported(Locale l) => ['ar', 'en'].contains(l.languageCode);
   @override
-  Future<AppLocalizations> load(Locale locale) async {
-    final localizations = AppLocalizations(locale);
-    await localizations.load();
-    return localizations;
+  Future<AppLocalizations> load(Locale l) async {
+    final loc = AppLocalizations(l);
+    await loc.load();
+    return loc;
   }
-
   @override
-  bool shouldReload(_AppLocalizationsDelegate old) => false;
+  bool shouldReload(_Delegate old) => false;
 }

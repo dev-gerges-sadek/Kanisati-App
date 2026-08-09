@@ -12,12 +12,3 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
-
-# JVM crash dumps and Gradle daemon replay logs (should never be committed)
-*.log
-hs_err_pid*.log
-replay_pid*.log
-
-# IDE project files
-*.iml
-.idea/

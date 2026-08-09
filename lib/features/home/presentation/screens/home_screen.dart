@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:kanisati/features/church_details/presentation/screens/church_details_screen.dart';
+import 'package:kanisati/features/home/presentation/widgets/banner.dart';
+import 'package:kanisati/features/home/presentation/widgets/church_card.dart';
+import 'package:kanisati/features/home/presentation/widgets/filter_bar.dart';
+import 'package:kanisati/features/home/presentation/widgets/login_shimmer.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/widgets/shared_widgets.dart';
-import '../cubit/home_cubit.dart';
-import '../../data/repositories/church_repository.dart';
-import '../../../settings/presentation/screens/settings_screen.dart';
+import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../../../map/presentation/screens/map_screen.dart';
-import '../../../settings/presentation/cubit/settings_cubit.dart';
+import '../../../settings/presentation/screens/settings_screen.dart';
+import '../../../church_details/presentation/screens/church_details_screen.dart';
+import '../../data/repositories/church_repository.dart';
+import '../bloc/home_bloc.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -17,7 +19,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => HomeCubit(ChurchRepository())..loadChurches(),
+      create: (_) => HomeBloc(ChurchRepository())..add(LoadChurchesEvent()),
       child: const _HomeView(),
     );
   }
@@ -28,149 +30,182 @@ class _HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final isArabic = context.watch<SettingsCubit>().state.isArabic;
-    final theme = Theme.of(context);
+    final l10n     = AppLocalizations.of(context);
+    final isArabic = context.watch<SettingsBloc>().state.isArabic;
+    final theme    = Theme.of(context);
+    final primary  = theme.colorScheme.primary;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(context, l10n, isArabic, theme),
-            const SizedBox(height: AppDimensions.paddingS),
-            BlocBuilder<HomeCubit, HomeState>(
+
+            // ── Header ────────────────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Row(children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.greeting(),
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.textGrey)),
+                      Text(l10n.appName,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: primary,
+                            fontFamily: 'Amiri',
+                          )),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(Icons.settings_outlined, color: primary),
+                  onPressed: () => Navigator.push(context,
+                      MaterialPageRoute(
+                          builder: (_) => const SettingsScreen())),
+                ),
+              ]),
+            ),
+
+            const SizedBox(height: 10),
+
+            // ── Filter Bar ────────────────────────────────────────────────
+            BlocBuilder<HomeBloc, HomeState>(
               builder: (context, state) {
-                if (state is HomeLoaded) {
-                  return FilterBar(
-                    currentFilter: state.currentFilter,
-                    isArabic: isArabic,
-                    onFilterChanged: (f) =>
-                        context.read<HomeCubit>().filterChurches(f),
-                  );
-                }
-                return const SizedBox.shrink();
+                if (state is! HomeLoaded) return const SizedBox.shrink();
+                return FilterBar(
+                  current: state.currentFilter,
+                  l10n: l10n,
+                  primary: primary,
+                  onChanged: (f) =>
+                      context.read<HomeBloc>().add(FilterChurchesEvent(f)),
+                );
               },
             ),
-            const SizedBox(height: AppDimensions.paddingS),
-            Expanded(child: _buildBody(context, isArabic, l10n)),
+
+            const SizedBox(height: 8),
+
+            // ── Body ──────────────────────────────────────────────────────
+            Expanded(
+              child: BlocBuilder<HomeBloc, HomeState>(
+                builder: (context, state) {
+                  if (state is HomeLoading) return const LoadingList();
+                  if (state is HomeError) {
+                    return _ErrorWidget(
+                    message: state.message,
+                    retryLabel: l10n.retry,
+                    onRetry: () =>
+                        context.read<HomeBloc>().add(LoadChurchesEvent()),
+                  );
+                  }
+                  if (state is HomeLoaded) {
+                    if (state.churches.isEmpty) {
+                      return Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.church_outlined,
+                                size: 64, color: Colors.grey.shade400),
+                            const SizedBox(height: 12),
+                            Text(l10n.errorNoChurches,
+                                style: TextStyle(
+                                    color: Colors.grey.shade500)),
+                          ],
+                        ),
+                      );
+                    }
+                    return RefreshIndicator(
+                      onRefresh: () async => context
+                          .read<HomeBloc>()
+                          .add(LoadChurchesEvent()),
+                      child: ListView(
+                        padding: const EdgeInsets.only(bottom: 100),
+                        children: [
+                          if (state.featured != null &&
+                              state.currentFilter == 'all')
+                            FeaturedBanner(
+                              church: state.featured!,
+                              isArabic: isArabic,
+                              l10n: l10n,
+                              primary: primary,
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ChurchDetailsScreen(
+                                      church: state.featured!),
+                                ),
+                              ),
+                            ),
+                          ...state.churches.map((c) => ChurchCard(
+                                church: c,
+                                isArabic: isArabic,
+                                l10n: l10n,
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        ChurchDetailsScreen(church: c),
+                                  ),
+                                ),
+                              )),
+                        ],
+                      ),
+                    );
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
           ],
         ),
       ),
+
+      // ── Map FAB ────────────────────────────────────────────────────────
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(
-            context, MaterialPageRoute(builder: (_) => const MapScreen())),
-        backgroundColor: theme.colorScheme.primary,
+            context,
+            MaterialPageRoute(builder: (_) => const MapScreen())),
+        backgroundColor: Theme.of(context).colorScheme.primary,
         icon: const Icon(Icons.map_outlined, color: Colors.white),
-        label: Text(l10n.mapTitle,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        label: Text(
+          AppLocalizations.of(context).mapTitle,
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold),
+        ),
       ),
     );
   }
+}
 
-  Widget _buildHeader(BuildContext context, AppLocalizations l10n, bool isArabic, ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppDimensions.paddingM, vertical: AppDimensions.paddingS),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.greeting(),
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.textGrey),
-                ),
-                Text(
-                  l10n.appName,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
-                    fontFamily: 'Amiri',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SettingsScreen())),
-            icon: Icon(Icons.settings_outlined, color: theme.colorScheme.primary),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildBody(BuildContext context, bool isArabic, AppLocalizations l10n) {
-    return BlocBuilder<HomeCubit, HomeState>(
-      builder: (context, state) {
-        if (state is HomeLoading) {
-          return ListView.builder(
-            itemCount: 4,
-            itemBuilder: (_, __) => const ChurchCardShimmer(),
-          );
-        }
-        if (state is HomeError) {
-          return AppErrorWidget(
-            message: state.message,
-            onRetry: () => context.read<HomeCubit>().loadChurches(),
-          );
-        }
-        if (state is HomeLoaded) {
-          if (state.churches.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.church_outlined,
-                      size: 64, color: AppColors.textGrey),
-                  const SizedBox(height: 16),
-                  Text(l10n.errorNoChurches,
-                      style: const TextStyle(color: AppColors.textGrey)),
-                ],
-              ),
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: () => context.read<HomeCubit>().loadChurches(),
-            child: ListView(
-              children: [
-                // Featured Banner
-                if (state.featured != null && state.currentFilter == 'all')
-                  FeaturedBanner(
-                    church: state.featured!,
-                    isArabic: isArabic,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ChurchDetailsScreen(
-                            church: state.featured!),
-                      ),
-                    ),
-                  ),
-                // Church List
-                ...state.churches.map((church) => ChurchCard(
-                      church: church,
-                      isArabic: isArabic,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              ChurchDetailsScreen(church: church),
-                        ),
-                      ),
-                    )),
-                const SizedBox(height: 80),
-              ],
-            ),
-          );
-        }
-        return const SizedBox.shrink();
-      },
-    );
-  }
+class _ErrorWidget extends StatelessWidget {
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  const _ErrorWidget({ 
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline,
+                size: 52, color: AppColors.errorRed),
+            const SizedBox(height: 12),
+            Text(message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textGrey)),
+            const SizedBox(height: 16),
+            ElevatedButton(
+                onPressed: onRetry, child: Text(retryLabel)),
+          ],
+        ),
+      );
 }
