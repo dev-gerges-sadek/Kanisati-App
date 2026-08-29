@@ -96,6 +96,19 @@ class AppLocalizations {
   String get settingsDark     => t('settingsDark');
   String get settingsLight    => t('settingsLight');
   String get settingsAbout    => t('settingsAbout');
+
+  // Search & AI chat
+  String get searchHint       => t('searchHint');
+  String get errorNoResults   => t('errorNoResults');
+  String get aiChatTitle      => t('aiChatTitle');
+  String get aiChatHint       => t('aiChatHint');
+  String get aiChatDisclaimer => t('aiChatDisclaimer');
+  String get aiChatSend       => t('aiChatSend');
+  String get aiChatThinking   => t('aiChatThinking');
+  String get aiChatError      => t('aiChatError');
+  String get aiChatUnknown    => t('aiChatUnknown');
+  String get verifiedDataBadge   => t('verifiedDataBadge');
+  String get unverifiedDataBadge => t('unverifiedDataBadge');
 }
 
 class _Delegate extends LocalizationsDelegate<AppLocalizations> {

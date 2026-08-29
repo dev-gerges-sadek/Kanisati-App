@@ -48,5 +48,16 @@
   "tapMarkerHint": "Tap a marker to see church details",
   "navigateTo": "Navigate to",
   "callNumber": "Call",
-  "noImageAvailable": "No image available"
+  "noImageAvailable": "No image available",
+  "searchHint": "Search churches by name, area, or address...",
+  "errorNoResults": "No churches match your search",
+  "aiChatTitle": "Ask about churches",
+  "aiChatHint": "Ask a question, e.g. \"Find the nearest historic church\"",
+  "aiChatDisclaimer": "Answers are grounded in our verified church database. If information isn't available, the assistant will say so instead of guessing.",
+  "aiChatSend": "Send",
+  "aiChatThinking": "Thinking...",
+  "aiChatError": "Couldn't reach the assistant. Please try again.",
+  "aiChatUnknown": "I don't have verified information about that yet.",
+  "verifiedDataBadge": "Verified",
+  "unverifiedDataBadge": "Unverified / pending review"
 }

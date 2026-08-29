@@ -13,3 +13,10 @@ class FilterChurchesEvent extends HomeEvent {
   @override
   List<Object?> get props => [filter];
 }
+
+class SearchChurchesEvent extends HomeEvent {
+  final String query;
+  SearchChurchesEvent(this.query);
+  @override
+  List<Object?> get props => [query];
+}

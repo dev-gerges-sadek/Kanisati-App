@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public read-only catalog: anyone using the app can read churches
+    // (this is the entire point — public info about public places).
+    // Writes are NOT allowed from client apps at all. Content is managed
+    // only via the Firebase Console or the admin seed script, both of
+    // which use privileged (admin SDK / console) access that bypasses
+    // these rules. This keeps "editable without shipping an app update"
+    // true while still preventing any client from tampering with data.
+    match /churches/{churchId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // No other collections are exposed to clients.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

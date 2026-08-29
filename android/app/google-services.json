@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "230875806301",
+    "project_id": "kanisati-6f874",
+    "storage_bucket": "kanisati-6f874.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:230875806301:android:105334c1a5f6aa226f2bb4",
+        "android_client_info": {
+          "package_name": "com.example.kanisati"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSOKurAjBuc8L8Bf4JwmwlBRkuwjpBNnU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

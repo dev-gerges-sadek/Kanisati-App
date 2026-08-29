@@ -14,21 +14,23 @@ class HomeLoaded extends HomeState {
   final ChurchModel? featured;
   final String currentFilter;
   final Position? position;
+  final String searchQuery;
 
-   HomeLoaded({
+  HomeLoaded({
     required this.churches,
     this.featured,
     required this.currentFilter,
     this.position,
+    this.searchQuery = '',
   });
 
   @override
-  List<Object?> get props => [churches, featured, currentFilter];
+  List<Object?> get props => [churches, featured, currentFilter, searchQuery];
 }
 
 class HomeError extends HomeState {
   final String message;
-   HomeError(this.message);
+  HomeError(this.message);
   @override
   List<Object?> get props => [message];
 }

@@ -10,7 +10,7 @@ class ChurchCard extends StatelessWidget {
   final AppLocalizations l10n;
   final VoidCallback onTap;
 
-  const ChurchCard({
+  const ChurchCard({super.key, 
     required this.church,
     required this.isArabic,
     required this.l10n,

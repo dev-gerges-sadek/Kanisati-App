@@ -4,12 +4,14 @@ import 'package:kanisati/features/home/presentation/widgets/banner.dart';
 import 'package:kanisati/features/home/presentation/widgets/church_card.dart';
 import 'package:kanisati/features/home/presentation/widgets/filter_bar.dart';
 import 'package:kanisati/features/home/presentation/widgets/login_shimmer.dart';
+import 'package:kanisati/features/home/presentation/widgets/church_search_bar.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../../../map/presentation/screens/map_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../../church_details/presentation/screens/church_details_screen.dart';
+import '../../../ai_chat/presentation/screens/ai_chat_screen.dart';
 import '../../data/repositories/church_repository.dart';
 import '../bloc/home_bloc.dart';
 
@@ -61,6 +63,13 @@ class _HomeView extends StatelessWidget {
                   ),
                 ),
                 IconButton(
+                  icon: Icon(Icons.smart_toy_outlined, color: primary),
+                  tooltip: l10n.aiChatTitle,
+                  onPressed: () => Navigator.push(context,
+                      MaterialPageRoute(
+                          builder: (_) => const AiChatScreen())),
+                ),
+                IconButton(
                   icon: Icon(Icons.settings_outlined, color: primary),
                   onPressed: () => Navigator.push(context,
                       MaterialPageRoute(
@@ -70,6 +79,15 @@ class _HomeView extends StatelessWidget {
             ),
 
             const SizedBox(height: 10),
+
+            // ── Search Bar ────────────────────────────────────────────────
+            ChurchSearchBar(
+              hintText: l10n.searchHint,
+              onChanged: (q) =>
+                  context.read<HomeBloc>().add(SearchChurchesEvent(q)),
+            ),
+
+            const SizedBox(height: 8),
 
             // ── Filter Bar ────────────────────────────────────────────────
             BlocBuilder<HomeBloc, HomeState>(
@@ -109,7 +127,10 @@ class _HomeView extends StatelessWidget {
                             Icon(Icons.church_outlined,
                                 size: 64, color: Colors.grey.shade400),
                             const SizedBox(height: 12),
-                            Text(l10n.errorNoChurches,
+                            Text(
+                                state.searchQuery.isNotEmpty
+                                    ? l10n.errorNoResults
+                                    : l10n.errorNoChurches,
                                 style: TextStyle(
                                     color: Colors.grey.shade500)),
                           ],
@@ -124,7 +145,8 @@ class _HomeView extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 100),
                         children: [
                           if (state.featured != null &&
-                              state.currentFilter == 'all')
+                              state.currentFilter == 'all' &&
+                              state.searchQuery.isEmpty)
                             FeaturedBanner(
                               church: state.featured!,
                               isArabic: isArabic,

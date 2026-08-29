@@ -1,0 +1,14 @@
+﻿{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "kanisati (with Gemini key)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define=GEMINI_API_KEY=مفتاحك_الجديد_هنا"
+      ]
+    }
+  ]
+}

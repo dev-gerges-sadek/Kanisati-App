@@ -1,119 +1,37 @@
-# 📱 Kanisati - كنيستي
-## دليل الإعداد والتشغيل
+# Kanisati — Dynamic Backend Upgrade
 
----
+This is the redesigned `lib/` tree plus backend infrastructure for the
+Kanisati church-directory app, converting hard-coded church data into a
+Firebase-backed, searchable, AI-assisted architecture — with minimal
+changes to existing UI code.
 
-## ✅ متطلبات التشغيل
-- Flutter SDK 3.0+
-- Dart 3.0+
-- Android Studio أو VS Code
-- حساب Google (لـ Firebase)
+**Start here:** `docs/ARCHITECTURE.md` — full decision rationale (Firebase
+vs Supabase), schema, data flow, exact file list, and setup steps.
 
----
+**Also see:**
+- `docs/pubspec_additions.md` — the 3 new dependencies to add
+- `functions/index.js` — the grounded, no-hallucination AI assistant backend
+- `scripts/seed_churches.js` + `scripts/churches_seed_data.json` — migrates
+  your original 20 real churches into Firestore, verbatim, tagged `verified`
+- `firestore.rules` / `firestore.indexes.json` / `firebase.json` — backend config
 
-## 🚀 خطوات الإعداد
+## What changed vs. what didn't
 
-### الخطوة 1: إنشاء مشروع Firebase
-1. اذهب إلى https://console.firebase.google.com
-2. اضغط "إنشاء مشروع" → اسمه `kanisati`
-3. فعّل **Firestore Database** (Start in test mode)
-4. فعّل **Firebase Storage** (اختياري للصور)
-5. أضف تطبيق Android:
-   - Package name: `com.kanisati.app`
-   - حمّل `google-services.json`
-   - ضعه في: `android/app/google-services.json`
+- **Didn't change:** any screen's visual design, the map, church details,
+  settings, splash — all pixel-identical to before.
+- **Changed minimally:** `ChurchModel` (additive fields only),
+  `ChurchRepository` (same method names, now backend-driven),
+  `HomeBloc`/`home_screen.dart` (added search + an AI-chat entry icon).
+- **Added, net-new:** the Firestore data source + offline cache, the
+  `ai_chat` feature, and all backend/infra files listed above.
 
-### الخطوة 2: تثبيت Dependencies
+## Quick start
+
 ```bash
-cd kanisati_flutter
+flutterfire configure --project=<your-project-id>
+# add the 3 deps from docs/pubspec_additions.md, then:
 flutter pub get
-```
-
-### الخطوة 3: إضافة Fonts
-حمّل هذه الخطوط وضعها في `assets/fonts/`:
-- **Cairo**: https://fonts.google.com/specimen/Cairo
-- **Amiri**: https://fonts.google.com/specimen/Amiri
-
-الملفات المطلوبة:
-```
-assets/fonts/Cairo-Regular.ttf
-assets/fonts/Cairo-Bold.ttf
-assets/fonts/Amiri-Regular.ttf
-assets/fonts/Amiri-Bold.ttf
-```
-
-### الخطوة 4: تشغيل التطبيق
-```bash
+firebase deploy --only firestore:rules,firestore:indexes,functions
+node scripts/seed_churches.js   # after setting GOOGLE_APPLICATION_CREDENTIALS
 flutter run
 ```
-
-عند أول تشغيل، التطبيق **سيملأ Firebase تلقائياً** بـ 20 كنيسة.
-
----
-
-## 📁 هيكل المشروع
-```
-lib/
-├── core/              # الأساسيات المشتركة
-│   ├── constants/     # الألوان والأبعاد
-│   ├── theme/         # إدارة الثيم (Cubit)
-│   ├── localization/  # الترجمة AR/EN
-│   ├── utils/         # أدوات مساعدة
-│   └── widgets/       # Widgets مشتركة
-│
-└── features/          # الميزات
-    ├── splash/        # شاشة البداية
-    ├── home/          # الشاشة الرئيسية
-    ├── map/           # خريطة الكنائس
-    ├── church_details/# تفاصيل الكنيسة
-    └── settings/      # الإعدادات
-```
-
----
-
-## 🎨 تخصيص الألوان
-في `lib/core/constants/app_colors.dart`:
-```dart
-static const List<Map<String, dynamic>> colorOptions = [
-  // أضف ألوانك هنا
-];
-```
-
----
-
-## 🗄️ إضافة كنائس جديدة
-في Firebase Console → Firestore → `churches`:
-```json
-{
-  "name_ar": "اسم الكنيسة",
-  "name_en": "Church Name",
-  "denomination": "orthodox | catholic | evangelical",
-  "latitude": 30.0444,
-  "longitude": 31.2357,
-  "is_historic": false,
-  "has_miracles": false,
-  "rating": 4.5
-}
-```
-
----
-
-## 🔧 أوامر مفيدة
-```bash
-flutter pub get          # تثبيت الحزم
-flutter run              # تشغيل
-flutter build apk        # بناء APK
-flutter build apk --release  # APK نهائي
-```
-
----
-
-## 📦 بناء APK للمسابقة
-```bash
-flutter build apk --release
-```
-الملف في: `build/app/outputs/flutter-apk/app-release.apk`
-
----
-
-*كنيستي | Kanisati - مسابقة الكرازة المرقسية 2026*
